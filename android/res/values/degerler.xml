@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ad">Parça envanteri</string>
+  <color name="zemin">#121315</color>
+  <color name="simge_zemin">#ff4f00</color>
+  <style name="Tema" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/zemin</item>
+    <item name="android:statusBarColor">@color/zemin</item>
+    <item name="android:navigationBarColor">@color/zemin</item>
+  </style>
+</resources>

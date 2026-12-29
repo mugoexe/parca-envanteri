@@ -1,0 +1,21 @@
+# Derleme çıktıları
+/dagitim/
+/android/cikti/
+/build/
+__pycache__/
+*.pyc
+
+# İndirilen JDK ve Android SDK, denenip seçilmeyen tasarımlar
+/araclar/
+/arsiv/
+
+# İmza anahtarı ve kayıtlar asla depoya girmez
+*.p12
+*.jks
+*.keystore
+*.pem
+parola
+*.db
+*.db-*
+envanter-*.json
+otomatik-*.json
