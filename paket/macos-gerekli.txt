@@ -1,3 +1,4 @@
 pyinstaller>=6.11,<7
 pyobjc-framework-Cocoa>=11,<13
 pyobjc-framework-WebKit>=11,<13
+certifi

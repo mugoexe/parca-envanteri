@@ -157,10 +157,11 @@ header{padding-block:22px 14px}
 }
 </style></head><body>
 <header><div class="w">
-<div class="top"><h1>Parça envanteri</h1><div class="topb"><button id="scan" hidden aria-label="Kutu QR kodu okut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4a1 1 0 0 1 1-1h4M16 3h4a1 1 0 0 1 1 1v4M21 16v4a1 1 0 0 1-1 1h-4M8 21H4a1 1 0 0 1-1-1v-4M7 7h4v4H7zM14 7h3v3h-3zM7 14h3v3H7zM14 14h.01M17 17h.01M14 17h.01M17 14h.01"/></svg></button><button id="set" aria-label="Eşitleme ve yedek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.500-2.500M21 20v-5.500h-5.500"/></svg><i id="dot"></i></button><button class="main" id="add">Parça ekle</button></div></div>
+<div class="top"><h1>Parça envanteri</h1><div class="topb"><button id="scan" hidden aria-label="Kutu QR kodu okut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4a1 1 0 0 1 1-1h4M16 3h4a1 1 0 0 1 1 1v4M21 16v4a1 1 0 0 1-1 1h-4M8 21H4a1 1 0 0 1-1-1v-4M7 7h4v4H7zM14 7h3v3h-3zM7 14h3v3H7zM14 14h.01M17 17h.01M14 17h.01M17 14h.01"/></svg></button><button id="set" aria-label="Ayarlar, eşitleme ve yedek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.500-2.500M21 20v-5.500h-5.500"/></svg><i id="dot"></i></button><button class="main" id="add">Parça ekle</button></div></div>
 <div class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" aria-label="Parça ara" placeholder="Ne arıyorsun? Örneğin esp32" autocomplete="off"></div>
 </div></header>
 <main class="w">
+<div id="upBar" role="status" hidden><p id="upText"></p><button type="button" class="main" id="upGo">Güncelle</button><button type="button" class="text" id="upLater">Sonra</button></div>
 <nav class="tabs" aria-label="Görünüm"><button id="vList" aria-pressed="true">Kutular</button><button id="vCol" aria-pressed="false">Koleksiyon</button><button id="vProj" aria-pressed="false">Projeler</button><button id="vShop" aria-pressed="false">Alışveriş<span class="n" id="shopN" hidden></span></button><button id="vGrave" aria-pressed="false">Mezarlık</button></nav>
 <section id="col" hidden>
 <div class="bag"><div class="bagin"><div class="bagtop"><h2>Çanta</h2><span><b id="sKind"></b> çeşit</span><span><b id="sType"></b> keşfedildi</span><span><b id="sVal"></b> <span id="sValT"></span></span></div>
@@ -240,7 +241,8 @@ header{padding-block:22px 14px}
 <div class="duo"><button type="button" id="bQr">QR etiketi</button></div>
 <div class="act"><button type="button" class="text" id="bDel">Kutuyu sil</button><button type="button" data-close>Vazgeç</button><button class="main">Kaydet</button></div>
 </form></dialog>
-<dialog id="dSet" aria-labelledby="tSet"><h2 id="tSet">Eşitleme ve yedek</h2>
+<dialog id="dSet" aria-labelledby="tSet"><h2 id="tSet">Ayarlar</h2>
+<h3>Eşitleme</h3>
 <div id="setDesk" hidden><p class="hint">Telefonundaki uygulamayla bu bilgisayar, aynı Wi‑Fi ağındayken doğrudan eşitlenir. Verin internete çıkmaz.</p>
 <div class="duo"><button type="button" id="lanBtn"></button><button type="button" class="text" id="unpairAll">Telefonları çıkar</button></div>
 <div id="pairBox" hidden><div id="pairQr"></div><p class="hint">Telefondaki uygulamada bu ekranı aç, "Bilgisayarı okut"a bas. Kod şifre gibidir, kimseyle paylaşma.</p><button type="button" id="pairCopy">Kodu kopyala</button></div></div>
@@ -249,6 +251,10 @@ header{padding-block:22px 14px}
 <div class="duo" id="pairOn"><button type="button" id="syncNow">Şimdi eşitle</button><button type="button" class="text" id="unpair">Eşleşmeyi kaldır</button></div></div>
 <h3>Yedek</h3><p class="hint" id="bakInfo">Yedek dosyası parçaları, projeleri, mezarlığı ve fotoğrafları içerir.</p>
 <div class="duo"><button type="button" id="bak">Yedek al</button><label class="fbtn" for="resFile">Yedekten dön<input id="resFile" type="file" accept=".json,application/json"></label><button type="button" class="main" id="resGo" hidden></button></div>
+<h3>Güncelleme</h3><p class="hint" id="upInfo"></p>
+<label class="chk"><input type="checkbox" id="upAuto"> Açılışta yeni sürüm var mı diye bak</label>
+<div class="duo"><button type="button" id="upCheck">Şimdi denetle</button><button type="button" class="main" id="upGo2" hidden>Güncelle</button></div>
+<p class="hint">Yalnız GitHub'a son sürüm sorulur. Envanterin gönderilmez.</p>
 <div class="act"><button type="button" data-close>Kapat</button></div></dialog>
 
 <dialog id="dQr" aria-labelledby="tQr"><h2 id="tQr"></h2><p class="hint" id="qrPlace"></p><div id="qrBox"></div><p class="hint">Kutuya yapıştır. Telefondaki uygulamayla okutunca kutunun içi açılır.</p><div class="act"><button type="button" class="text" id="qrAll">Bütün etiketleri yazdır</button><button type="button" id="qrOne">Yazdır</button><button type="button" class="main" data-close>Kapat</button></div></dialog>

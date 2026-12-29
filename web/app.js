@@ -86,5 +86,28 @@ async function look() {
 $('dCam').addEventListener('close', () => { stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').srcObject = null; });
 $('camShot').onclick = () => grab(1280).toBlob(b => { $('dCam').close(); if (b) App.addPhoto(b); }, 'image/jpeg', .9);
 $('phCam').hidden = !NATIVE; $('phCam').onclick = () => camera('photo'); $('scan').onclick = $('pairScan').onclick = () => camera('qr');
+
+/* Güncelleme */
+const update = async op => DESK ? Store.json('POST', '/desk/update', { op }) : JSON.parse(NATIVE.update(op));
+let later = false, asked = false, upPage = '', upTimer = 0;
+const BUSY = ['checking', 'downloading', 'installing'];
+function showUpdate(s) {
+  const has = ['available', 'downloading', 'installing', 'waiting', 'done'].includes(s.state), busy = BUSY.includes(s.state);
+  const text = s.state === 'downloading' ? `${s.version} sürümü indiriliyor, %${s.pct}` : s.state === 'installing' ? `${s.version} sürümü kuruluyor…`
+    : s.msg && has ? s.msg : s.state === 'available' ? `Yeni sürüm var: ${s.version}. Sende ${s.now} kurulu.` : '';
+  upPage = s.self ? '' : s.page; $('upAuto').checked = s.auto;
+  $('upText').textContent = text; $('upBar').hidden = !has || later && !asked;
+  $('upInfo').textContent = text || (s.state === 'checking' ? 'Denetleniyor…' : s.state === 'none' ? `En yeni sürüm sende: ${s.now}.` : s.state === 'offline' && asked ? s.msg : `Kurulu sürüm: ${s.now}.`);
+  for (const b of [$('upGo'), $('upGo2')]) { b.hidden = !has || busy || s.state === 'done'; b.textContent = upPage ? 'İndirme sayfasını aç' : 'Güncelle'; }
+  $('upLater').hidden = busy; $('upLater').textContent = s.state === 'done' ? 'Tamam' : 'Sonra'; $('upCheck').disabled = busy;
+  clearTimeout(upTimer); if (busy || s.state === 'waiting') upTimer = setTimeout(() => runUpdate('status'), 700);
+}
+const runUpdate = op => update(op).then(showUpdate, e => { console.error(e); if (asked) $('upInfo').textContent = 'Güncelleme denetlenemedi.'; });
+$('upCheck').onclick = () => { asked = true; later = false; runUpdate('check'); };
+$('upGo').onclick = $('upGo2').onclick = () => { if (upPage) { const a = document.createElement('a'); a.href = upPage; a.click(); } else { asked = true; runUpdate('install'); } };
+$('upLater').onclick = () => { later = true; asked = false; $('upBar').hidden = true; };
+$('upAuto').onchange = () => runUpdate($('upAuto').checked ? 'auto-on' : 'auto-off');
+const autoUpdate = () => update('status').then(s => { showUpdate(s); if (s.auto && !BUSY.includes(s.state) && !['done', 'waiting'].includes(s.state)) runUpdate('check'); }, console.error);
+setTimeout(autoUpdate, 1500); setInterval(autoUpdate, 6 * 3600e3);
 claude.use('db').then(() => NATIVE?.ready?.());
 }

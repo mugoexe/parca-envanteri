@@ -13,6 +13,7 @@ from WebKit import (WKNavigationActionPolicyAllow, WKNavigationActionPolicyCance
 ROOT = pathlib.Path(getattr(sys, "_MEIPASS", pathlib.Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(ROOT / "masaustu"))
 sys.dont_write_bytecode = True
+from guncelle import Updater
 from sunucu import Hub
 
 TRY = "--dene" in sys.argv
@@ -24,7 +25,7 @@ PRINT = "window.print=()=>webkit.messageHandlers.yazdir.postMessage('');"
 class Delegate(NSObject):
     def applicationDidFinishLaunching_(self, note):
         home = pathlib.Path(tempfile.mkdtemp()) if TRY else pathlib.Path.home()
-        self.hub = Hub(home / "Library" / "Application Support" / "parca-envanteri", ROOT / "web", home / "Documents" / "Parça envanteri yedekleri")
+        self.hub = Hub(home / "Library" / "Application Support" / "parca-envanteri", ROOT / "web", home / "Documents" / "Parça envanteri yedekleri", updater=Updater(ROOT))
         self.origin = f"http://127.0.0.1:{self.hub.port}"
         conf = WKWebViewConfiguration.alloc().init()
         conf.setWebsiteDataStore_(WKWebsiteDataStore.nonPersistentDataStore())
@@ -85,6 +86,12 @@ class Delegate(NSObject):
 
         def done(value, error):
             if value == "tamam":
+                # Paketin içindeki Python güvenli bağlantı kurabiliyor mu? Sürüm sorusuna ne yanıt geldiği önemsiz.
+                up = self.hub.updater
+                up.check()
+                if "ulaşılamadı" in up.s["msg"]:
+                    print("GitHub'a güvenli bağlantı kurulamadı.", flush=True)
+                    os._exit(1)
                 print("Arayüz açıldı, kayıt bağlantısı çalışıyor.", flush=True)
                 os._exit(0)
             if self.tries > 40:

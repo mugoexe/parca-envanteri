@@ -12,6 +12,7 @@ from gi.repository import Gio, GLib, Gtk, WebKit2
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "masaustu"))
 sys.dont_write_bytecode = True
+from guncelle import Updater
 from sunucu import Hub
 
 TRY = "--dene" in sys.argv
@@ -32,7 +33,7 @@ class App(Gtk.Application):
         if TRY:
             docs = tempfile.mkdtemp()
             data = pathlib.Path(docs) / "kayit"
-        hub = Hub(data, ROOT / "web", pathlib.Path(docs) / "Parça envanteri yedekleri")
+        hub = Hub(data, ROOT / "web", pathlib.Path(docs) / "Parça envanteri yedekleri", updater=Updater(ROOT))
         origin = f"http://127.0.0.1:{hub.port}"
         ucm = WebKit2.UserContentManager()
         ucm.add_script(WebKit2.UserScript.new(f"window.__DESK={json.dumps({'token': hub.local_token})}", WebKit2.UserContentInjectedFrames.TOP_FRAME,

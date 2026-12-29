@@ -2,6 +2,8 @@
 # Telefon ve tablet için tek APK üretir. Gerekenler: JAVA_HOME (JDK 17+), ANDROID_HOME (platforms;android-35, build-tools;35.0.0)
 set -euo pipefail
 cd "$(dirname "$0")"
+[ -d ../araclar/jdk ] && : "${JAVA_HOME:=$PWD/../araclar/jdk}"
+[ -d ../araclar/sdk ] && : "${ANDROID_HOME:=$PWD/../araclar/sdk}"
 : "${JAVA_HOME:?JDK klasörünü ver}" "${ANDROID_HOME:?Android SDK klasörünü ver}"
 export JAVA_HOME PATH="$JAVA_HOME/bin:$PATH"
 surum="$(cat ../SURUM)"; kod=$((${surum%%.*} * 100 + ${surum#*.}))

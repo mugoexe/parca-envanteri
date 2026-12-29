@@ -66,7 +66,7 @@ class Store:
             "CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);")
         if "f" not in [c[1] for c in self.db.execute("PRAGMA table_info(docs)")]:
             self.db.execute("ALTER TABLE docs ADD COLUMN f TEXT")
-        for k, v in (("hub", secrets.token_hex(8)), ("token", secrets.token_urlsafe(24)), ("lan", "0")):
+        for k, v in (("hub", secrets.token_hex(8)), ("token", secrets.token_urlsafe(24)), ("lan", "0"), ("guncelle", "1")):
             self.db.execute("INSERT OR IGNORE INTO meta VALUES(?,?)", (k, v))
         self.db.commit()
 
@@ -287,9 +287,10 @@ class TlsServer(Server):
 
 
 class Hub:
-    def __init__(self, folder, web, backups, port=0, lan_port=LAN_PORT):
+    def __init__(self, folder, web, backups, port=0, lan_port=LAN_PORT, updater=None):
         self.store, self.web, self.backups, self.lan_port = Store(folder), pathlib.Path(web), pathlib.Path(backups), lan_port
         self.local_token, self.tls, self.udp, self.asker, self.error = secrets.token_urlsafe(24), None, None, None, ""
+        self.updater = updater
         self.local = Server(("127.0.0.1", port), type("Local", (Handler,), {"hub": self}))
         self.port = self.local.server_address[1]
         threading.Thread(target=self.local.serve_forever, daemon=True).start()
@@ -353,6 +354,13 @@ class Hub:
             udp.close()
 
     def desk(self, method, what, body):
+        if method == "POST" and what == "update" and self.updater:
+            op = json.loads(body)["op"]
+            if op in ("auto-on", "auto-off"):
+                self.store.put("guncelle", "1" if op == "auto-on" else "0")
+            elif op not in ("status", "check", "install"):
+                raise ValueError("bilinmeyen istek")
+            return {**self.updater.start(op), "auto": self.store.get("guncelle") == "1"}
         if method == "POST" and what == "lan":
             on = json.loads(body)["on"] is True
             self.store.put("lan", "1" if on else "0")

@@ -30,12 +30,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
-/** Arayüzü APK içindeki dosyalardan açar. Ağ erişimi yalnız eşleşmiş bilgisayaradır (bkz. Link). */
+/** Arayüzü APK içindeki dosyalardan açar. Ağ erişimi yalnız eşleşmiş bilgisayara (bkz. Link) ve güncelleme için GitHub'adır (bkz. Update). */
 public class MainActivity extends Activity {
     static final String HOST = "parca.invalid";
     static final int PICK = 1, SAVE = 2, CAMERA = 3;
     WebView web;
     Link link;
+    Update update;
     ValueCallback<Uri[]> picking;
     PermissionRequest asking;
     String saving, opening;
@@ -47,6 +48,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         SharedPreferences prefs = getSharedPreferences("esleme", MODE_PRIVATE);
         link = new Link(this, prefs);
+        update = new Update(this);
         opening = linkOf(getIntent());
         web = new WebView(this);
         web.setBackgroundColor(0xff121315);
@@ -114,6 +116,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         io.shutdown();
+        update.close();
         web.destroy();
         super.onDestroy();
     }
@@ -133,6 +136,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void unpair() {
             link.unpair();
+        }
+
+        @JavascriptInterface
+        public String update(String op) {
+            return update.op(op);
         }
 
         @JavascriptInterface
