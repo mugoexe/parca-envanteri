@@ -4,7 +4,7 @@
 - 127.0.0.1 üzerinde HTTP: yalnız bu bilgisayardaki pencere kullanır.
 - Kullanıcı telefon bağlantısını açarsa ağ üzerinde HTTPS: yalnız /sync ve /blob, eşleşme anahtarıyla.
 """
-import base64, datetime, hashlib, hmac, json, os, pathlib, re, secrets, socket, sqlite3, ssl, subprocess, threading, time
+import base64, datetime, hashlib, hmac, json, os, pathlib, re, secrets, socket, socketserver, sqlite3, ssl, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LAN_PORT = 47812
@@ -167,7 +167,7 @@ class Store:
             try:
                 subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes",
                                 "-days", "7300", "-subj", "/CN=parca-envanteri", "-keyout", str(key), "-out", str(crt)],
-                               check=True, capture_output=True)
+                               check=True, capture_output=True, stdin=subprocess.DEVNULL)
             finally:
                 os.umask(old)
         fp = hashlib.sha256(ssl.PEM_cert_to_DER_cert(crt.read_text())).digest()
@@ -261,9 +261,17 @@ class Handler(BaseHTTPRequestHandler):
     do_GET = do_POST = do_PUT = run
 
 
-class TlsServer(ThreadingHTTPServer):
-    """El sıkışmayı bağlantının kendi iş parçacığında yapar; takılan bir istemci diğerlerini bekletmez."""
+class Server(ThreadingHTTPServer):
     daemon_threads = True
+
+    def server_bind(self):
+        """HTTPServer burada bilgisayarın adını DNS'e sorar; macOS'ta yanıt gelene kadar uygulama donar. Ad kullanılmıyor."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
+class TlsServer(Server):
+    """El sıkışmayı bağlantının kendi iş parçacığında yapar; takılan bir istemci diğerlerini bekletmez."""
 
     def __init__(self, addr, handler, ctx):
         self.ctx = ctx
@@ -281,9 +289,8 @@ class TlsServer(ThreadingHTTPServer):
 class Hub:
     def __init__(self, folder, web, backups, port=0, lan_port=LAN_PORT):
         self.store, self.web, self.backups, self.lan_port = Store(folder), pathlib.Path(web), pathlib.Path(backups), lan_port
-        self.local_token, self.tls, self.udp, self.error = secrets.token_urlsafe(24), None, None, ""
-        self.local = ThreadingHTTPServer(("127.0.0.1", port), type("Local", (Handler,), {"hub": self}))
-        self.local.daemon_threads = True
+        self.local_token, self.tls, self.udp, self.asker, self.error = secrets.token_urlsafe(24), None, None, None, ""
+        self.local = Server(("127.0.0.1", port), type("Local", (Handler,), {"hub": self}))
         self.port = self.local.server_address[1]
         threading.Thread(target=self.local.serve_forever, daemon=True).start()
         if self.store.get("lan") == "1":
@@ -311,7 +318,9 @@ class Hub:
             threading.Thread(target=self.tls.serve_forever, daemon=True).start()
             self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             self.udp.bind(("0.0.0.0", self.lan_port))
-            threading.Thread(target=self.answer, args=(self.udp,), daemon=True).start()
+            self.udp.settimeout(1)
+            self.asker = threading.Thread(target=self.answer, args=(self.udp,), daemon=True)
+            self.asker.start()
             self.error = ""
         except (OSError, subprocess.CalledProcessError) as e:
             self.lan_off()
@@ -319,11 +328,13 @@ class Hub:
 
     def answer(self, sock):
         """Bilgisayarın adresi değişirse telefon yayınla sorar. Kimlik yine sertifikayla doğrulanır."""
-        while True:
+        while self.udp is sock:
             try:
                 msg, who = sock.recvfrom(64)
                 if msg == b"PARCA?":
                     sock.sendto(b"PARCA!", who)
+            except TimeoutError:
+                continue
             except OSError:
                 return
 
@@ -331,13 +342,15 @@ class Hub:
         if self.tls:
             self.tls.shutdown()
             self.tls.server_close()
-        if self.udp:
+        udp, self.tls, self.udp = self.udp, None, None
+        if udp:
             try:
-                self.udp.shutdown(socket.SHUT_RDWR)
+                udp.shutdown(socket.SHUT_RDWR)  # Linux'ta bekleyen okumayı hemen bitirir, macOS'ta süre dolunca biter
             except OSError:
                 pass
-            self.udp.close()
-        self.tls = self.udp = None
+            if self.asker:
+                self.asker.join(3)
+            udp.close()
 
     def desk(self, method, what, body):
         if method == "POST" and what == "lan":

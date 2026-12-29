@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Yerel sunucunun temel denemesi. Geçici klasörde çalışır, gerçek kayıtlara dokunmaz: python3 testler/sunucu.py"""
-import json, pathlib, ssl, sys, tempfile, urllib.error, urllib.parse, urllib.request
+import json, pathlib, socket, ssl, sys, tempfile, urllib.error, urllib.parse, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "masaustu"))
 sys.dont_write_bytecode = True
@@ -16,10 +16,15 @@ def ask(url, token="", body=None, method=None, ctx=None):
         return e.code, b""
 
 
+def no_dns(*a):
+    raise AssertionError("sunucu açılırken bilgisayar adı DNS'e soruluyor, macOS'ta uygulamayı dondurur")
+
+
 def stamp(n):
     return f"{n:015d}-aaaaaa"
 
 
+socket.getfqdn = no_dns
 with tempfile.TemporaryDirectory() as t:
     t = pathlib.Path(t)
     hub = Hub(t / "kayit", ROOT / "web", t / "yedek", lan_port=47899)
@@ -43,7 +48,14 @@ with tempfile.TemporaryDirectory() as t:
     s = "https://127.0.0.1:47899/sync"
     assert ask(s, tok, {"since": 0}, ctx=ctx)[0] == 403, "pencerenin anahtarı ağda geçiyor"
     assert ask(s, hub.store.get("token"), {"since": 0}, ctx=ctx)[0] == 200
-    assert not json.loads(ask(u + "/desk/lan", tok, {"on": False})[1])["on"]
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as q:
+        q.settimeout(5)
+        q.sendto(b"PARCA?", ("127.0.0.1", 47899))
+        assert q.recvfrom(64)[0] == b"PARCA!", "telefon bilgisayarı bulamaz"
+    # Kapatıp hemen yeniden açınca kapı boşalmış olmalı.
+    for on in (False, True, False):
+        r = json.loads(ask(u + "/desk/lan", tok, {"on": on})[1])
+        assert r["on"] is on and not r["error"], r
 
     path = json.loads(ask(u + "/desk/backup", tok, {})[1])["path"]
     assert json.loads(pathlib.Path(path).read_text(encoding="utf-8"))["belgeler"][k]["qty"] == 9
