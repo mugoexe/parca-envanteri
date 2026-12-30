@@ -1,13 +1,193 @@
-.topb{display:flex;gap:8px}.topb button:not(.main){position:relative;padding:0 11px}.topb svg{width:22px}
-#dot{position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:transparent}#dot.ok{background:#2fae74}#dot.bad{background:#ff4f00}
-#dSet[open],#dQr[open]{display:grid;gap:14px}#dSet h3{margin:8px 0 0;font-size:17px;font-weight:600}
-#setDesk,#setPhone,#pairForm,#pairBox{display:grid;gap:12px;justify-items:start}#pairForm label{width:100%}
-#dSet [hidden],#dSet[open] [hidden]{display:none!important}
-.qr{width:min(100%,260px);border-radius:10px;stroke:none}#qrBox,#pairQr{justify-self:center;width:260px;max-width:100%}
-.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:10px;cursor:pointer}.fbtn input{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0}.fbtn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
-#dCam{padding:0;background:#000;color:#fff;overflow:hidden}#cam{display:block;width:100%;height:min(70dvh,560px);object-fit:cover;background:#000}#camInfo{margin:12px 16px 0;min-height:24px}#dCam .act{padding:12px 16px 16px}#dCam button:not(.main){background:#22252a;color:#fff;border-color:#454a52}#dCam .main{background:#fff;color:#111}
-#upBar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px;padding:12px 16px;border:1px solid var(--edge);border-radius:12px}#upBar p{flex:1 1 220px;margin:0}#upBar[hidden],#upBar [hidden]{display:none}
-.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;font-weight:400;cursor:pointer}.chk input{width:20px;height:20px;min-height:0;margin:0;flex:none}
-#print{display:none}
-@media(max-width:400px){.top h1{font-size:23px}.topb{gap:6px}.topb .main{padding:0 12px}}
-@media print{body{background:#fff}body>*:not(#print){display:none!important}#print{display:flex;flex-wrap:wrap;gap:6mm;color:#000}#print div{width:52mm;padding:3mm;border:.3mm dashed #999;text-align:center;font-size:13pt;font-weight:600;break-inside:avoid;overflow-wrap:anywhere}#print small{display:block;font-weight:400;font-size:9pt}#print .qr{width:44mm;border-radius:0}}
+.topb {
+  display: flex;
+  gap: 8px;
+}
+.topb button:not(.main) {
+  position: relative;
+  padding: 0 11px;
+}
+.topb svg {
+  width: 22px;
+}
+#dot {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: transparent;
+}
+#dot.ok {
+  background: #2fae74;
+}
+#dot.bad {
+  background: #ff4f00;
+}
+#dSet[open],
+#dQr[open] {
+  display: grid;
+  gap: 14px;
+}
+#dSet h3 {
+  margin: 8px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+#setDesk,
+#setPhone,
+#pairForm,
+#pairBox {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+#pairForm label {
+  width: 100%;
+}
+#dSet [hidden],
+#dSet[open] [hidden] {
+  display: none !important;
+}
+.qr {
+  width: min(100%, 260px);
+  border-radius: 10px;
+  stroke: none;
+}
+#qrBox,
+#pairQr {
+  justify-self: center;
+  width: 260px;
+  max-width: 100%;
+}
+.fbtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.fbtn input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+}
+.fbtn:focus-within {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+#dCam {
+  padding: 0;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+}
+#cam {
+  display: block;
+  width: 100%;
+  height: min(70dvh, 560px);
+  object-fit: cover;
+  background: #000;
+}
+#camInfo {
+  margin: 12px 16px 0;
+  min-height: 24px;
+}
+#dCam .act {
+  padding: 12px 16px 16px;
+}
+#dCam button:not(.main) {
+  background: #22252a;
+  color: #fff;
+  border-color: #454a52;
+}
+#dCam .main {
+  background: #fff;
+  color: #111;
+}
+#upBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+#upBar p {
+  flex: 1 1 220px;
+  margin: 0;
+}
+#upBar[hidden],
+#upBar [hidden] {
+  display: none;
+}
+.chk {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+.chk input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+}
+#print {
+  display: none;
+}
+@media (max-width: 400px) {
+  .top h1 {
+    font-size: 23px;
+  }
+  .topb {
+    gap: 6px;
+  }
+  .topb .main {
+    padding: 0 12px;
+  }
+}
+@media print {
+  body {
+    background: #fff;
+  }
+  body > *:not(#print) {
+    display: none !important;
+  }
+  #print {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6mm;
+    color: #000;
+  }
+  #print div {
+    width: 52mm;
+    padding: 3mm;
+    border: 0.3mm dashed #999;
+    text-align: center;
+    font-size: 13pt;
+    font-weight: 600;
+    break-inside: avoid;
+    overflow-wrap: anywhere;
+  }
+  #print small {
+    display: block;
+    font-weight: 400;
+    font-size: 9pt;
+  }
+  #print .qr {
+    width: 44mm;
+    border-radius: 0;
+  }
+}

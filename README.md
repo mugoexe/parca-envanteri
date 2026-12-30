@@ -10,7 +10,7 @@ Parçalarını kutulara diz, saniyeler içinde bul, RPG çantanda koleksiyonla, 
 Bilgisayar ve telefon aynı Wi-Fi ağında doğrudan eşitlenir — **hesap, bulut ya da sunucu gerekmez; internet yalnız güncelleme için kullanılır.**
 
 [![Derleme Durumu](https://github.com/mugoexe/parca-envanteri/actions/workflows/derle.yml/badge.svg)](https://github.com/mugoexe/parca-envanteri/actions/workflows/derle.yml)
-[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.14-ff5500)](https://github.com/mugoexe/parca-envanteri/releases)
+[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.15-ff5500)](https://github.com/mugoexe/parca-envanteri/releases)
 [![Platformlar](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Android-2ea44f)](#kurulum)
 [![Gizlilik](https://img.shields.io/badge/veri-%25100%20Yerel%20%26%20%C3%87evrimd%C4%B1%C5%9F%C4%B1-6f42c1)](#telefonu-bilgisayara-bağlama)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue.svg)](LICENSE)
@@ -138,6 +138,12 @@ Sunucu ve arayüz doğrulama denemelerini çalıştır:
 python3 testler/sunucu.py
 python3 testler/guncelle.py
 python3 masaustu/parca-envanteri.py --dene
+```
+
+Web kodunu ortak biçime getir *(ayarları `.prettierrc.json` dosyasında, Node.js gerekir)*:
+
+```bash
+npx prettier --write web
 ```
 
 Dağıtım paketlerini üret *(çıktılar `dagitim/` klasörüne yazılır)*:
